@@ -1,4 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ET_Prompts.xml —— RimTalk 的 ET（事件）提示词文本定义
+  ────────────────────────────────
+  只提供提示词内容，不改动 RimTalk 的对话生成逻辑。
+  ⚠ 本文件由 GNH 维护；改动请同步 1.6 与 1.7 两份（内容一致，只是版本目录不同）。
+-->
+<!--
+  ET_Prompts.xml —— RimTalk 的「扩展想法」AI 提示词模板（简体中文）
+
+  ────────────────────────────────────────────────────────────────
+  这个文件里只有一个 Def：RimTalk.ExpandThoughts.ThoughtPromptDef。
+  它不是游戏内容，而是**给大模型的指令**：
+  游戏把「角色 + 性格 + 已有想法 + 对话记录」填进 userPromptTemplate，
+  连同 systemPromptTemplate 一起发给模型，模型回一段 JSON，
+  游戏再把它解析成角色心里的「想法」。
+
+  为什么 systemPromptTemplate 是中文、userPromptTemplate 还是英文：
+    systemPromptTemplate 定义的是**判断规则**（about/aspect/sentiment/strength 的取值域、
+    「只输出合法 JSON」这类硬约束），用中文写便于维护与校对，模型对中文指令同样理解良好。
+    userPromptTemplate 只是**填空模板**（Character: / Current thoughts of / Conversation transcript），
+    替换变量后就是纯数据，语言不影响解析；而且它的字段名与模型输出格式一一对应，
+    贸然改写反而容易让模型把「模板里的字段名」当成要输出的键。
+    （若确实要改成中文，属于「⚠ 部分让步」：需重新验证模型输出质量，不能只改不验。）
+
+  MayRequire="zruic.expand.thoughts"：
+    只有装了 RimTalk 的 ExpandThoughts 模块，这个 Def 才会被加载；
+    否则整个节点被跳过 —— 所以本模组缺了宿主也不会报错。
+
+  改这个文件会怎样：
+    · 改规则文本 → 直接影响模型判断，可能让角色「想法」失真或格式解析失败
+    · 改 {pawn_name} / {existing_thoughts} 这类占位符 → 变量替换失败，模型收到字面量
+    · 改输出格式那段 JSON → 游戏解析不到 thoughts 数组，等于功能失效
+  所以：占位符与大括号结构一律不许动，只可改说明性文字。
+-->
 <Defs>
     <RimTalk.ExpandThoughts.ThoughtPromptDef MayRequire="zruic.expand.thoughts">
         <defName>ET_ThoughtSummarization</defName>
